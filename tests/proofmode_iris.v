@@ -281,6 +281,7 @@ Section iris_tests.
     own γ 1%Qp -∗ own γ 1%Qp.
   Proof.
     iIntros "[H1 H2]". Show.
+    (* Combining two "1/2" produces a "1" (not a "1/2 + 1/2") *)
     iCombine "H1 H2" as "H". Show.
     iExact "H".
   Qed.
