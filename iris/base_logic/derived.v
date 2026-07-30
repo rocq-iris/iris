@@ -86,11 +86,11 @@ Section derived.
 
   (** Now we can state and prove 'soundness under arbitrary modalities' for plain
   propositions. This is probably not a lemma you want to actually use. *)
-  Corollary modal_soundness P `{!Plain P} (ms : list modality) :
+  Corollary modal_soundness `{!SIdx.Succ SI} P `{!Plain P} (ms : list modality) :
     (⊢ denote_modalities ms P) → ⊢ P.
   Proof.
-    intros H. apply (laterN_soundness _ (length ms)).
-    move: H. apply bi_emp_valid_mono.
+    intros HP. apply (laterN_soundness _ (length ms)).
+    move: HP. apply bi_emp_valid_mono.
     induction ms as [|m ms IH]; first done; simpl.
     destruct m; simpl; rewrite IH.
     - rewrite -later_intro. apply: bupd_elim.

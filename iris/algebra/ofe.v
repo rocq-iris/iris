@@ -278,8 +278,9 @@ Section ofe.
   Proof. eauto using dist_le, SIdx.lt_le_incl. Qed.
   Lemma dist_le' n n' x y : n' ≤ n → x ≡{n}≡ y → x ≡{n'}≡ y.
   Proof. eauto using dist_le. Qed.
-  Lemma dist_S n x y : x ≡{Sᵢ n}≡ y → x ≡{n}≡ y.
-  Proof. intros H. eapply dist_lt; eauto using SIdx.lt_succ_diag_r. Qed.
+
+  Lemma dist_S `{!SIdx.Succ SI} n x y : x ≡{Sᵢ n}≡ y → x ≡{n}≡ y.
+  Proof. intros. eapply dist_lt; eauto using SIdx.lt_succ_diag_r. Qed.
 
   (** [ne_proper] and [ne_proper_2] are not instances to improve efficiency of
   type class search during setoid rewriting.
@@ -300,7 +301,9 @@ Section ofe.
     transitivity (c n); first by rewrite conv_compl.
     symmetry. by rewrite chain_cauchy.
   Qed.
-  Lemma conv_compl_S `{!Cofe A} n (c : chain A) : compl c ≡{n}≡ c (Sᵢ n).
+
+  Lemma conv_compl_S `{!SIdx.Succ SI, !Cofe A} n (c : chain A) :
+    compl c ≡{n}≡ c (Sᵢ n).
   Proof. apply conv_compl_le, SIdx.le_succ_diag_r. Qed.
 
   Lemma discrete_iff n x y `{!TCOr (Discrete x) (Discrete y)} :
@@ -326,10 +329,10 @@ Section ofe.
 End ofe.
 
 (** Shorthands for defining (C)OFEs that only work for finite step-indexing. *)
-Lemma ofe_mixin_finite `{!SIdx.Finite SI} A `{!Equiv A, !Dist A} :
+Lemma ofe_mixin_finite `{!SIdx.Succ SI, !SIdx.Finite SI} A `{!Equiv A, !Dist A} :
   (∀ x y : A, x ≡ y ↔ ∀ n, x ≡{n}≡ y) →
   (∀ n, Equivalence (@dist SI A _ n)) →
-  (∀ n (x y : A), x ≡{Sᵢ n}≡ y → x ≡{n}≡ y) → (* [S] instead of [<] *)
+  (∀ n (x y : A), x ≡{Sᵢ n}≡ y → x ≡{n}≡ y) → (* [Sᵢ] instead of [<] *)
   OfeMixin A.
 Proof.
   intros ?? HdistS; split; [done..|]. intros n m x y Heq Hle.
@@ -374,7 +377,7 @@ Section dist_later.
   Lemma dist_later_0 x y : dist_later 0ᵢ x y.
   Proof. split. intros ? []%SIdx.nlt_0_r. Qed.
 
-  Lemma dist_later_S n x y : x ≡{n}≡ y ↔ dist_later (Sᵢ n) x y.
+  Lemma dist_later_S `{!SIdx.Succ SI} n x y : x ≡{n}≡ y ↔ dist_later (Sᵢ n) x y.
   Proof.
     split.
     - intros Hn; split; intros m Hm%SIdx.lt_succ_r. by eapply dist_le.
@@ -405,14 +408,14 @@ Section contractive.
   Proof. by apply (_ : Contractive f), dist_later_0. Qed.
   Lemma contractive_dist_later_dist n x y : dist_later n x y → f x ≡{n}≡ f y.
   Proof. by apply (_ : Contractive f). Qed.
-  Lemma contractive_S n x y : x ≡{n}≡ y → f x ≡{Sᵢ n}≡ f y.
+
+  Lemma contractive_S `{!SIdx.Succ SI} n x y : x ≡{n}≡ y → f x ≡{Sᵢ n}≡ f y.
   Proof. intros. by apply contractive_dist_later_dist, dist_later_S. Qed.
 
   Global Instance contractive_ne : NonExpansive f | 100.
   Proof.
-    intros n x y ?; eapply (dist_lt (Sᵢ n)), SIdx.lt_succ_diag_r.
-    eapply contractive_dist_later_dist. split.
-    intros ??%SIdx.lt_succ_r. by eapply dist_le.
+    intros n x y ?. apply contractive_dist_later_dist.
+    constructor=> n' ?. by eapply dist_lt.
   Qed.
 
   Global Instance contractive_proper : Proper ((≡) ==> (≡)) f | 100.
@@ -528,7 +531,7 @@ Section limit_preserving.
   Proof.
     split.
     - intros c HP. apply (HP 0ᵢ).
-    - intros n [Hlim Hn] Hc HP. by apply (HP (Sᵢ 0ᵢ)), Hlim, SIdx.neq_0_lt_0.
+    - intros n ? Hc HP. by apply (HP 0ᵢ), SIdx.limit_lt_0.
   Qed.
 
   Lemma limit_preserving_discrete P :
@@ -607,15 +610,15 @@ Section bcompl.
     | inl (inl Hn') => inhabitant
     (* If the chain ends in a non-zero non-limit ordinal, we can just take the
     last element as the limit. *)
-    | inl (inr (m ↾ Hm)) => c m (SIdx.lt_succ_diag_r' _ _ Hm)
+    | inl (inr (m ↾ Hm)) => c m (SIdx.is_succ_lt _ _ Hm)
     | inr Hlim => lbcompl Hlim c
     end.
 
   Lemma conv_bcompl {n} (c : bchain A n) m Hm : bcompl n c ≡{m}≡ c m Hm.
   Proof.
-    rewrite /bcompl. destruct (SIdx.case _) as [[->|[m' ->]]|?]; simpl.
+    rewrite /bcompl. destruct (SIdx.case _) as [[->|[m' ?]]|?]; simpl.
     - by destruct (SIdx.nlt_0_r m).
-    - by apply bchain_cauchy, SIdx.lt_succ_r.
+    - apply bchain_cauchy. eauto using SIdx.is_succ_lt_r.
     - apply conv_lbcompl.
   Qed.
 
@@ -623,7 +626,7 @@ Section bcompl.
     (∀ p (Hp : p < n), c1 p Hp ≡{m}≡ c2 p Hp) →
     bcompl n c1 ≡{m}≡ bcompl n c2.
   Proof.
-    intros Hc. rewrite /bcompl. destruct (SIdx.case _) as [[?|[m' ->]]|?]; simpl.
+    intros Hc. rewrite /bcompl. destruct (SIdx.case _) as [[?|[m' ?]]|?]; simpl.
     - done.
     - apply Hc.
     - by apply lbcompl_ne.
@@ -635,7 +638,7 @@ Section bcompl.
     (∀ m Hm, P (c m Hm)) → P (bcompl n c).
   Proof.
     intros H0 [Hcompl Hlbcompl] HP. rewrite /bcompl.
-    destruct (SIdx.case _) as [[?|[m' ->]]|?]; naive_solver.
+    destruct (SIdx.case _) as [[?|[m' ?]]|?]; naive_solver.
   Qed.
 End bcompl.
 
@@ -1696,6 +1699,10 @@ Proof.
 Qed.
 
 (** * Later type *)
+(** The type [later A] is only a COFE if the step-indexing type [SI] is
+non-trivial, i.e., we have [SIdx.Succ]. We only add the [SIdx.Succ] constraint
+where it's really needed. *)
+
 (** Note that the projection [later_car] is not non-expansive (see also the
 lemma [later_car_anti_contractive] below), so it cannot be used in the logic.
 If you need to get a witness out, you should use the lemma [Next_uninj]
@@ -1709,16 +1716,14 @@ Global Instance: Params (@Next) 1 := {}.
 Section later.
   Context {SI : sidx} {A : ofe}.
 
-  Local Instance later_equiv : Equiv (later A) := λ x y, later_car x ≡ later_car y.
   Local Instance later_dist : Dist (later A) := λ n x y,
     dist_later n (later_car x) (later_car y).
+  Local Instance later_equiv : Equiv (later A) := λ x y, ∀ n, x ≡{n}≡ y.
 
   Definition later_ofe_mixin : OfeMixin (later A).
   Proof.
     split.
-    - intros [x] [y]; unfold equiv, later_equiv; rewrite !equiv_dist.
-      split; first by intros Hxy n; split; intros m Hm.
-      intros H n. eapply (H (Sᵢ n)), SIdx.lt_succ_diag_r.
+    - done.
     - split; rewrite /dist /later_dist.
       + by intros [x].
       + by intros [x] [y].
@@ -1738,37 +1743,37 @@ Section later.
     Proper (dist n ==> dist_later n) later_car.
   Proof. move=> [x] [y] /= Hxy. done. Qed.
 
-  Program Definition later_chain (c : chain laterO) : chain A :=
+  Program Definition later_chain `{!SIdx.Succ SI} (c : chain laterO) : chain A :=
     {| chain_car n := later_car (c (Sᵢ n)) |}.
   Next Obligation.
-    intros c n i ?%SIdx.succ_le_mono.
+    intros ? c n i ?%SIdx.succ_le_mono.
     apply (chain_cauchy c (Sᵢ n)); eauto using SIdx.lt_succ_diag_r.
   Qed.
-  Program Definition later_limit_bchain {n} (c : bchain laterO n)
+  Program Definition later_limit_bchain `{!SIdx.Succ SI} {n} (c : bchain laterO n)
       (Hn : SIdx.limit n) : bchain A n :=
     {| bchain_car m Hm := later_car (c (Sᵢ m) _) |}.
-  Next Obligation. intros n _ Hn. apply Hn. Qed.
+  Next Obligation. intros ? n _ Hn%SIdx.limit_alt. apply Hn. Qed.
   Next Obligation.
-    intros n c Hn m p ???%SIdx.succ_le_mono; simpl.
+    intros ? n c Hn m p ???%SIdx.succ_le_mono; simpl.
     apply (bchain_cauchy n c (Sᵢ m) (Sᵢ p)); eauto using SIdx.lt_succ_diag_r.
   Qed.
 
-  Global Program Instance later_cofe `{!Cofe A} : Cofe laterO := {
+  Global Program Instance later_cofe `{!SIdx.Succ SI, !Cofe A} : Cofe laterO := {
     compl c := Next (compl (later_chain c));
     lbcompl n Hn c := Next (lbcompl Hn (later_limit_bchain c Hn))
   }.
   Next Obligation.
-    intros ? n c; split; intros m Hm%SIdx.le_succ_l; simpl. rewrite conv_compl /=.
+    intros ?? n c; split; intros m Hm%SIdx.le_succ_l; simpl. rewrite conv_compl /=.
     symmetry; apply (chain_cauchy c (Sᵢ m) n); eauto using SIdx.lt_succ_diag_r.
   Qed.
   Next Obligation.
-    intros ? n ? c m Hm; simpl; split; intros p Hp; simpl.
+    intros ?? n ? c m Hm; simpl; split; intros p Hp; simpl.
     rewrite (conv_lbcompl _ _ (transitivity Hp Hm)) /=.
     symmetry; eapply (bchain_cauchy n c (Sᵢ p)); eauto using SIdx.lt_succ_diag_r.
     by apply SIdx.le_succ_l.
   Qed.
   Next Obligation.
-    intros ? n Hn c1 c2 m Hc; split; intros p Hp; simpl.
+    intros ?? n Hn c1 c2 m Hc; split; intros p Hp; simpl.
     apply lbcompl_ne=> q Hq; by apply Hc.
   Qed.
 
@@ -1802,10 +1807,14 @@ Proof.
   split; intros ??; simpl. f_equiv. by apply H.
 Qed.
 
-Global Instance later_map_proper {SI : sidx} {A B : ofe} (f : A → B) :
+Global Instance later_map_proper `{!SIdx.Succ SI} {A B : ofe} (f : A → B) :
   Proper ((≡) ==> (≡)) f →
   Proper ((≡) ==> (≡)) (later_map f).
-Proof. solve_proper. Qed.
+Proof.
+  intros Hf x1 x2 Hx n. constructor=> n' ? /=.
+  apply equiv_dist, Hf. apply equiv_dist=> n''.
+  destruct (Hx (Sᵢ n'')) as [Hx']. apply (Hx' n''), SIdx.lt_succ_diag_r.
+Qed.
 
 Lemma later_map_Next {SI : sidx} {A B : ofe} (f : A → B) x :
   later_map f (Next x) = Next (f x).
@@ -1816,9 +1825,10 @@ Lemma later_map_compose {SI : sidx}
     {A B C} (f : A → B) (g : B → C) (x : later A) :
   later_map (g ∘ f) x = later_map g (later_map f x).
 Proof. by destruct x. Qed.
-Lemma later_map_ext {SI : sidx} {A B : ofe} (f g : A → B) x :
+Lemma later_map_ext `{SI : sidx} {A B : ofe} (f g : A → B) x :
   (∀ x, f x ≡ g x) → later_map f x ≡ later_map g x.
-Proof. destruct x; intros Hf; apply Hf. Qed.
+Proof. intros Hfg n. constructor=> n' ? /=. apply equiv_dist, Hfg. Qed.
+
 Definition laterO_map {SI : sidx}
     {A B: ofe} (f : A -n> B) : laterO A -n> laterO B :=
   OfeMor (later_map f).
@@ -1839,7 +1849,8 @@ Next Obligation.
   apply later_map_ext=>y. by rewrite oFunctor_map_id.
 Qed.
 Next Obligation.
-  intros ? F A1 ? A2 ? A3 ? B1 ? B2 ? B3 ? f g f' g' x; simpl. rewrite -later_map_compose.
+  intros ? F A1 ? A2 ? A3 ? B1 ? B2 ? B3 ? f g f' g' x; simpl.
+  rewrite -later_map_compose.
   apply later_map_ext=>y; apply oFunctor_map_compose.
 Qed.
 Notation "▶ F"  := (laterOF F%OF) (at level 20, right associativity) : oFunctor_scope.

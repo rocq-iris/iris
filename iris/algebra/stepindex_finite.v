@@ -13,13 +13,14 @@ Side-effect: every development importing this file will automatically use finite
 indices due to the declared instances and canonical structures for [sidx]. The
 names of the specialized lemmas shadow the names of the original lemmas. *)
 
-Lemma nat_sidx_mixin : SIdx.Mixin lt le 0 S.
+Lemma nat_sidx_mixin : SIdx.Mixin lt le 0.
 Proof.
   constructor; try lia.
   - apply _.
   - exact lt_wf.
   - intros m n. destruct (lt_eq_lt_dec m n); naive_solver.
-  - intros [|n]; eauto with lia.
+  - intros [|n]; [by eauto with lia|].
+    left. exists n. split; naive_solver lia.
 Qed.
 
 (** This declares the globally used index type to be [natSI]. All following
@@ -28,17 +29,20 @@ Canonical Structure natSI : sidx := SIdx nat nat_sidx_mixin.
 Global Existing Instance natSI | 0.
 
 Global Instance nat_sidx_finite : SIdx.Finite natSI.
-Proof. intros [|n]; eauto. Qed.
+Proof. intros [|n]; [by eauto|]. right. exists n. split; naive_solver lia. Qed.
+
+Global Program Instance nat_sidx_succ : SIdx.Succ natSI := { sidx.succ := S }.
+Next Obligation. intros n. split; naive_solver lia. Qed.
 
 Section finite.
   Local Set Default Proof Using "Type*".
 
   Lemma dist_later_S {A : ofe} (n : nat) (a b : A) :
     a ≡{n}≡ b ↔ dist_later (S n) a b.
-  Proof. apply dist_later_S. Qed.
+  Proof. apply: dist_later_S. Qed.
 
   Lemma dist_S {A : ofe} n (x y : A) : x ≡{S n}≡ y → x ≡{n}≡ y.
-  Proof. apply dist_S. Qed.
+  Proof. apply: dist_S. Qed.
 
   Lemma dist_le {A : ofe} (n m : nat) (x y : A) :
     x ≡{n}≡ y → m ≤ n → x ≡{m}≡ y.
@@ -46,16 +50,16 @@ Section finite.
 
   Lemma contractive_S {A B : ofe} (f : A → B) `{!Contractive f} (n : nat) x y :
     x ≡{n}≡ y → f x ≡{S n}≡ f y.
-  Proof. by apply contractive_S. Qed.
+  Proof. by apply: contractive_S. Qed.
 
   Lemma conv_compl_S `{!Cofe A} n (c : chain A) : compl c ≡{n}≡ c (S n).
-  Proof. apply conv_compl_S. Qed.
+  Proof. apply: conv_compl_S. Qed.
 
   Lemma cmra_validN_S {A : cmra} n (x : A) : ✓{S n} x → ✓{n} x.
   Proof. intros ?. by eapply cmra_validN_lt, SIdx.lt_succ_diag_r. Qed.
 
   Lemma cmra_includedN_S {A : cmra} n (x y : A) : x ≼{S n} y → x ≼{n} y.
-  Proof. apply cmra_includedN_S. Qed.
+  Proof. apply: cmra_includedN_S. Qed.
 
   (** We define [dist_later_fin], an equivalent (see dist_later_fin_iff) version
   of [dist_later] that uses a [match] on the step-index instead of the
@@ -84,7 +88,7 @@ Section finite.
     (∀ n, Equivalence (@dist natSI A _ n)) →
     (∀ n (x y : A), x ≡{S n}≡ y → x ≡{n}≡ y) → (* [S] instead of [<] *)
     OfeMixin A.
-  Proof. apply ofe_mixin_finite. Qed.
+  Proof. apply: ofe_mixin_finite. Qed.
 
   Definition cofe_finite {A} (compl : Compl A)
       (conv_compl : ∀ n c, compl c ≡{n}≡ c n) : Cofe A :=

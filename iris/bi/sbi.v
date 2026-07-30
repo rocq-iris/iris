@@ -570,13 +570,21 @@ Section sbi_derived.
     apply siProp_primitive.pure_soundness.
   Qed.
 
-  Lemma later_soundness P : (⊢ ▷ P) → ⊢ P.
+  Lemma exist_soundness
+      `{!SIdx.Trivial SI, !SbiEmpValidExist PROP} {A} (Φ : A → PROP) :
+    (⊢ ∃ x, Φ x) → (∃ x, ⊢ Φ x).
+  Proof.
+    setoid_rewrite <-si_emp_valid_emp_valid. rewrite si_emp_valid_exist.
+    apply siProp_primitive.exist_soundness.
+  Qed.
+
+  Lemma later_soundness `{!SIdx.Succ SI} P : (⊢ ▷ P) → ⊢ P.
   Proof.
     rewrite -!si_emp_valid_emp_valid si_emp_valid_later.
     apply siProp_primitive.later_soundness.
   Qed.
 
-  Lemma laterN_soundness P n : (⊢ ▷^n P) → ⊢ P.
+  Lemma laterN_soundness `{!SIdx.Succ SI} P n : (⊢ ▷^n P) → ⊢ P.
   Proof.
     induction n as [|n IH]; intros ?; simpl; [done|].
     by apply IH, later_soundness.

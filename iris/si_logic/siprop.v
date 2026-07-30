@@ -340,10 +340,10 @@ Section primitive.
     (▷ ∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
   Proof.
     unseal; split=> n HΦ; simpl in *.
-    destruct (SIdx.finite_zero_or_succ n) as [->|[m ->]].
+    destruct (SIdx.finite_zero_or_is_succ n) as [->|[m ?]].
     { left. intros n' []%SIdx.nlt_0_r. }
-    right. destruct (HΦ m) as [a HΦa]; first by apply SIdx.lt_succ_diag_r.
-    exists a. intros n' ?%SIdx.lt_succ_r. by eapply siProp_closed.
+    right. destruct (HΦ m) as [a HΦa]; first by apply SIdx.is_succ_lt.
+    exists a. intros n' ?. eapply siProp_closed; eauto using SIdx.is_succ_lt_r.
   Qed.
 
   Lemma only_0_exist_1 {A} (Φ : A → siProp) :
@@ -415,10 +415,19 @@ Section primitive.
   (** Consistency/soundness statements *)
   Lemma pure_soundness φ : (True ⊢ ⌜ φ ⌝) → φ.
   Proof. unseal=> -[H]. by apply (H 0ᵢ). Qed.
+
+  Lemma exist_soundness `{!SIdx.Trivial SI} {A} (Φ : A → siProp) :
+    (True ⊢ ∃ x, Φ x) → (∃ x, True ⊢ Φ x).
+  Proof.
+    unseal=> -[HΦ]. destruct (HΦ 0ᵢ) as [x HΦx]; [done|].
+    exists x. split=> n _. by rewrite (SIdx.trivial_all_0 n).
+  Qed.
+
   Lemma internal_eq_soundness {A : ofe} (x y : A) :
     (True ⊢ x ≡ y) → x ≡ y.
   Proof. unseal=> -[H]. apply equiv_dist=> n. by apply (H n). Qed.
-  Lemma later_soundness P : (True ⊢ ▷ P) → (True ⊢ P).
+
+  Lemma later_soundness `{!SIdx.Succ SI} P : (True ⊢ ▷ P) → (True ⊢ P).
   Proof.
     unseal=> -[HP]; split=> n _. apply siProp_closed with n; last done.
     apply (HP (Sᵢ n)); [done|]. eapply SIdx.lt_succ_diag_r.

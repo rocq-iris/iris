@@ -74,7 +74,7 @@ Proof.
     + by intros X Y ? n.
     + by intros X Y Z ?? n; trans (Y n).
   - intros k X Y HXY n. specialize (HXY (S n)).
-    apply (dist_le _ k) in HXY; [|apply SIdx.le_succ_diag_r].
+    apply (dist_le _ k) in HXY; [|apply: SIdx.le_succ_diag_r].
     by rewrite -(g_tower X) HXY g_tower.
 Qed.
 Definition T : ofe := Ofe tower tower_ofe_mixin.

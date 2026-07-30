@@ -55,11 +55,11 @@ Section algebra.
     ▷ (✓ x ∧ x ≡ y1 ⋅ y2) ⊢ ◇ ∃ z1 z2, x ≡ z1 ⋅ z2 ∧ ▷ (z1 ≡ y1) ∧ ▷ (z2 ≡ y2).
   Proof.
     sbi_unfold=> n.
-    destruct (SIdx.finite_zero_or_succ n) as [->|[m ->]]; [by eauto|].
-    move=> /(_ _ (SIdx.lt_succ_diag_r m)) [??]. right.
+    destruct (SIdx.finite_zero_or_is_succ n) as [->|[m Hm]]; [by eauto|].
+    move=> /(_ _ (SIdx.is_succ_lt _ _ Hm)) [??]. right.
     destruct (cmra_extend m x y1 y2) as (z1 & z2 & ? & ? & ?); [done..|].
     exists z1, z2. split_and!;
-      [by apply equiv_dist|intros ? ?%SIdx.lt_succ_r; by eapply dist_le..].
+      [by apply equiv_dist|intros ??; eauto using dist_le, SIdx.is_succ_lt_r..].
   Qed.
 
   (** If the camera is total, we can omit the except-0 modality. At step index
