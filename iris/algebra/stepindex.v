@@ -34,7 +34,7 @@ natural numbers or a particular type of ordinals. *)
 
 The less-or-equal relation [≤] must be compatible with the less-than relation
 [<] ([sidx_mixin_le_lteq]). That is, [i ≤ j] iff [i < j] or [i = j]. The [0ᵢ]
-index has to be the smallest step-index (i.e., [¬ i ≺ zero] for all [i]) and the
+index has to be the smallest step-index (i.e., [¬ i < 0ᵢ] for all [i]) and the
 successor operation [Sᵢ] should yield for a step-index [i] the least index
 greater than [i]. The strict order [<] should be _computationally_ decidable,
 and, finally, it should be computationally decidable whether a given step-index
@@ -47,20 +47,25 @@ this interface for engineering reasons: the addition of [sidx_le] simplifies
 backwards compatibly to developments that assume step-indices are always natural
 numbers and (implicitly) that [(i ≤ j)%sidx] unifies with [(i ≤ j)%nat] for
 natural numbers. *)
-Record SIdxMixin {I} (ilt ile : relation I) (zero : I) (succ : I → I) := {
-  sidx_mixin_lt_trans : Transitive ilt;
-  sidx_mixin_lt_wf : well_founded ilt;
-  sidx_mixin_lt_trichotomy : TrichotomyT ilt;
-  sidx_mixin_le_lteq n m : ile n m ↔ ilt n m ∨ n = m;
-  sidx_mixin_nlt_0_r n : ¬ ilt n zero;
-  sidx_mixin_lt_succ_diag_r n : ilt n (succ n);
-  sidx_mixin_le_succ_l_2 n m : ilt n m → ile (succ n) m;
+
+Declare Scope sidx_scope.
+Delimit Scope sidx_scope with sidx.
+
+Module SIdx.
+Record Mixin {I} (lt le : relation I) (zero : I) (succ : I → I) := {
+  mixin_lt_trans : Transitive lt;
+  mixin_lt_wf : well_founded lt;
+  mixin_lt_trichotomy : TrichotomyT lt;
+  mixin_le_lteq n m : le n m ↔ lt n m ∨ n = m;
+  mixin_nlt_0_r n : ¬lt n zero;
+  mixin_lt_succ_diag_r n : lt n (succ n);
+  mixin_le_succ_l_2 n m : lt n m → le (succ n) m;
   (** An index is either a successor or a limit index. The second disjunct in
   [weak_case] considers [0ᵢ] to be a limit index, which is often not desired. So
-  typically, instead of [weak_case] you want to use [Index.case] which has an
-  explicit disjunct for [0ᵢ] and uses [Index.limit] to define limit indices,
+  typically, instead of [weak_case] you want to use [case] which has an
+  explicit disjunct for [0ᵢ] and uses [limit] to define limit indices,
   excluding [0ᵢ]. *)
-  sidx_mixin_weak_case n : {m | n = succ m} + (∀ m, ilt m n → ilt (succ m) n);
+  mixin_weak_case n : {m | n = succ m} + (∀ m, lt m n → lt (succ m) n);
 }.
 
 (** [sidx] is both a canonical structure and a typeclass.
@@ -80,25 +85,23 @@ sure that the index type is inferred automatically as soon as we use either
 natural numbers or ordinals as the step-index in a concrete lemma. *)
 
 Structure sidx := SIdx {
-  sidx_car :> Type;
-  sidx_lt : relation sidx_car;
-  sidx_le : relation sidx_car;
-  sidx_zero : sidx_car;
-  sidx_succ : sidx_car → sidx_car;
-  sidx_mixin : SIdxMixin sidx_lt sidx_le sidx_zero sidx_succ;
+  car :> Type;
+  lt : relation car;
+  le : relation car;
+  zero : car;
+  succ : car → car;
+  mixin : Mixin lt le zero succ;
 }.
 
 Existing Class sidx.
 Global Arguments SIdx _ {_ _ _ _} _.
-Global Arguments sidx_car {_}.
-Global Arguments sidx_lt {_}.
-Global Arguments sidx_le {_}.
-Global Arguments sidx_zero {_}.
-Global Arguments sidx_succ {_} _.
+Global Arguments car {_}.
+Global Arguments lt {_}.
+Global Arguments le {_}.
+Global Arguments zero {_}.
+Global Arguments succ {_} _.
 
-Declare Scope sidx_scope.
-Delimit Scope sidx_scope with sidx.
-Bind Scope sidx_scope with sidx_car.
+Bind Scope sidx_scope with car.
 
 Local Open Scope sidx_scope.
 
@@ -107,23 +110,22 @@ subscript. Overloading [0] is disallowed, one should use [Number Notation], but
 that only works for "concrete" number types defined as an [Inductive] (not
 "abstract" number types represented by a class). One also cannot overload [S]
 since it is a constructor (of [nat]) and not a [Notation]. *)
-Notation "0ᵢ" := sidx_zero (at level 0).
-Notation "'Sᵢ'" := sidx_succ (at level 0).
+Notation "0ᵢ" := zero (at level 0).
+Notation "'Sᵢ'" := succ (at level 0).
 
 (** The remaining operations have notations in the `%sidx` scope. *)
-Notation "(<)" := sidx_lt (only parsing) : sidx_scope.
-Notation "n < m" := (sidx_lt n m) : sidx_scope.
+Notation "(<)" := lt (only parsing) : sidx_scope.
+Notation "n < m" := (lt n m) : sidx_scope.
 
-Notation "(≤)" := sidx_le (only parsing) : sidx_scope.
-Notation "n ≤ m" := (sidx_le n m) : sidx_scope.
+Notation "(≤)" := le (only parsing) : sidx_scope.
+Notation "n ≤ m" := (le n m) : sidx_scope.
 
 Global Hint Extern 0 (_ ≤ _)%sidx => reflexivity : core.
 
 (** Finite indices are exactly the natural numbers *)
-Class SIdxFinite (SI : sidx) :=
-  finite_index n : n = 0ᵢ ∨ ∃ m, n = Sᵢ m.
+Class Finite (SI : sidx) :=
+  finite_zero_or_succ n : n = 0ᵢ ∨ ∃ m, n = Sᵢ m.
 
-Module SIdx.
 Section sidx.
   Context {SI : sidx}.
   Implicit Type n m p : SI.
@@ -131,21 +133,21 @@ Section sidx.
   (** * Lifting of the mixin properties *)
   (** Not an [Instance], we get that via [StrictOrder]. *)
   Lemma lt_trans : Transitive (<).
-  Proof. eapply sidx_mixin_lt_trans, sidx_mixin. Qed.
+  Proof. eapply mixin_lt_trans, mixin. Qed.
   Lemma lt_wf : well_founded (<).
-  Proof. eapply sidx_mixin_lt_wf, sidx_mixin. Qed.
+  Proof. eapply mixin_lt_wf, mixin. Qed.
   Global Instance lt_trichotomy : TrichotomyT (<).
-  Proof. eapply sidx_mixin_lt_trichotomy, sidx_mixin. Qed.
+  Proof. eapply mixin_lt_trichotomy, mixin. Qed.
   Lemma le_lteq n m : n ≤ m ↔ n < m ∨ n = m.
-  Proof. eapply sidx_mixin_le_lteq, sidx_mixin. Qed.
+  Proof. eapply mixin_le_lteq, mixin. Qed.
   Lemma nlt_0_r n : ¬ n < 0ᵢ.
-  Proof. eapply sidx_mixin_nlt_0_r, sidx_mixin. Qed.
+  Proof. eapply mixin_nlt_0_r, mixin. Qed.
   Lemma lt_succ_diag_r n : n < Sᵢ n.
-  Proof. eapply sidx_mixin_lt_succ_diag_r, sidx_mixin. Qed.
+  Proof. eapply mixin_lt_succ_diag_r, mixin. Qed.
   Lemma le_succ_l_2 n m : n < m → Sᵢ n ≤ m.
-  Proof. eapply sidx_mixin_le_succ_l_2, sidx_mixin. Qed.
+  Proof. eapply mixin_le_succ_l_2, mixin. Qed.
   Lemma weak_case n : { m | n = Sᵢ m } + (∀ m, m < n → Sᵢ m < n).
-  Proof. eapply sidx_mixin_weak_case, sidx_mixin. Qed.
+  Proof. eapply mixin_weak_case, mixin. Qed.
 
   (** * Limit indices *)
   (** [weak_case] allows us to decide whether a number is a limit index.
@@ -172,7 +174,7 @@ Section sidx.
   Proof.
     split; [split|].
     - intros n. apply le_lteq. auto.
-    - intros n m p. rewrite /sidx_le. rewrite !le_lteq.
+    - intros n m p. rewrite !le_lteq.
       intros [Hnm|Hnm] [Hmp|Hmp]; subst; [|by eauto..].
       left. by etrans.
     - intros n m [H1| ->]%le_lteq [H2|H2]%le_lteq; [|by eauto..].
@@ -298,9 +300,9 @@ Section sidx.
     intros [Hlim _]. apply (irreflexivity (<) (Sᵢ n)), Hlim, lt_succ_diag_r.
   Qed.
 
-  Lemma limit_finite `{!SIdxFinite SI} n : ¬limit n.
+  Lemma limit_finite `{!Finite SI} n : ¬limit n.
   Proof.
-    destruct (finite_index n) as [->|[m ->]]; auto using limit_0, limit_S.
+    destruct (finite_zero_or_succ n) as [->|[m ->]]; auto using limit_0, limit_S.
   Qed.
 
   Lemma case n : (n = 0ᵢ) + { m | n = Sᵢ m } + limit n.
@@ -384,3 +386,8 @@ Section sidx.
   Qed.
 End sidx.
 End SIdx.
+
+(** Export all names that already have [SIdx] or [sidx] in them, otherwise we
+end up with unpleasantries such as [SIdx.SIdx]. *)
+Export (coercions, notations, canonicals, hints) SIdx.
+Export SIdx (sidx, SIdx).

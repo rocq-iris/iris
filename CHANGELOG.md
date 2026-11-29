@@ -27,6 +27,8 @@ Iris now depends on rocq-elpi (version 3).
   with this RA. (by Thomas Somers)
 * Add `Proper` instances for `oFunctor_map`, `rFunctor_map`, `urFunctor_map`.
   (by Simcha van Collem)
+* Move all step-index names into the module `SIdx`.
+* Rename `finite_index` into `SIdx.finite_zero_or_succ`.
 
 **Changes in `si_logic`:**
 
@@ -251,6 +253,14 @@ s/\bbi.later_exist_false\b/bi.later_exist_except_0/g
 s/\bbi.later_false_em\b/bi.later_except_0_only_0`
 # cmra_later_opI
 s/\bcmra_later_opI\b/cmra_later_extendI_total/g
+# SIdx module
+s/\bSIdxFinite\b/SIdx.Finite/g
+s/\bSIdxMixin\b/SIdx.Mixin/g
+s/\bsidx_lt\b/SIdx.lt/g
+s/\bsidx_le\b/SIdx.le/g
+s/\bsidx_zero\b/SIdx.zero/g
+s/\bsidx_succ\b/SIdx.succ/g
+s/\bfinite_index\b/SIdx.finite_zero_or_succ/g
 EOF
 ```
 

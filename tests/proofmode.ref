@@ -1039,11 +1039,11 @@ Tactic failure: iSplitL: (P ↔ P)%I not a separating conjunction.
   
   SI : sidx
   PROP : bi
-  SIdxFinite0 : SIdxFinite SI
+  H : SIdx.Finite SI
   BiPersistentlyExist0 : BiPersistentlyExist PROP
   BiAffine0 : BiAffine PROP
   P, Q : PROP
-  H : Laterable Q
+  H0 : Laterable Q
   ============================
   "HP" : ▷ P
   "HQ" : Q

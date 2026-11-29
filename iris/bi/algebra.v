@@ -51,10 +51,11 @@ Section algebra.
   Note that this version is also specialized to finite step indexing. In the
   transfinite setting, this rule would not hold as the later modality appears
   below the existentials, so we cannot commute out the [∀ n', n' < n → ...]. *)
-  Lemma cmra_later_extendI `{!SIdxFinite SI} {A : cmra} (x y1 y2 : A) :
+  Lemma cmra_later_extendI `{!SIdx.Finite SI} {A : cmra} (x y1 y2 : A) :
     ▷ (✓ x ∧ x ≡ y1 ⋅ y2) ⊢ ◇ ∃ z1 z2, x ≡ z1 ⋅ z2 ∧ ▷ (z1 ≡ y1) ∧ ▷ (z2 ≡ y2).
   Proof.
-    sbi_unfold=> n. destruct (finite_index n) as [->|[m ->]]; [by eauto|].
+    sbi_unfold=> n.
+    destruct (SIdx.finite_zero_or_succ n) as [->|[m ->]]; [by eauto|].
     move=> /(_ _ (SIdx.lt_succ_diag_r m)) [??]. right.
     destruct (cmra_extend m x y1 y2) as (z1 & z2 & ? & ? & ?); [done..|].
     exists z1, z2. split_and!;
@@ -63,7 +64,7 @@ Section algebra.
 
   (** If the camera is total, we can omit the except-0 modality. At step index
   0, we can simply instantiate the existentials with [x] and [core x]. *)
-  Lemma cmra_later_extendI_total `{!SIdxFinite SI, !CmraTotal A} (x y1 y2 : A) :
+  Lemma cmra_later_extendI_total `{!SIdx.Finite SI, !CmraTotal A} (x y1 y2 : A) :
     ▷ (✓ x ∧ x ≡ y1 ⋅ y2) ⊢ ∃ z1 z2, x ≡ z1 ⋅ z2 ∧ ▷ (z1 ≡ y1) ∧ ▷ (z2 ≡ y2).
   Proof.
     rewrite cmra_later_extendI. apply bi.or_elim; [|done].

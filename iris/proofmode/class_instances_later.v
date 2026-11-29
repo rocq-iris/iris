@@ -129,10 +129,10 @@ Proof.
 Qed.
 
 (** IntoSep *)
-Global Instance into_sep_later `{!SIdxFinite SI} P Q1 Q2 :
+Global Instance into_sep_later `{!SIdx.Finite SI} P Q1 Q2 :
   IntoSep P Q1 Q2 → IntoSep (▷ P) (▷ Q1) (▷ Q2).
 Proof. rewrite /IntoSep=> ->. by rewrite later_sep. Qed.
-Global Instance into_sep_laterN `{!SIdxFinite SI} n P Q1 Q2 :
+Global Instance into_sep_laterN `{!SIdx.Finite SI} n P Q1 Q2 :
   IntoSep P Q1 Q2 → IntoSep (▷^n P) (▷^n Q1) (▷^n Q2).
 Proof. rewrite /IntoSep=> ->. by rewrite laterN_sep. Qed.
 Global Instance into_sep_except_0 P Q1 Q2 :
@@ -141,7 +141,7 @@ Proof. rewrite /IntoSep=> ->. by rewrite except_0_sep. Qed.
 
 (* FIXME: This instance is overly specific, generalize it. *)
 Global Instance into_sep_affinely_later
-    `{!SIdxFinite SI, !Timeless (PROP:=PROP) emp} P Q1 Q2 :
+    `{!SIdx.Finite SI, !Timeless (PROP:=PROP) emp} P Q1 Q2 :
   IntoSep P Q1 Q2 → Affine Q1 → Affine Q2 →
   IntoSep (<affine> ▷ P) (<affine> ▷ Q1) (<affine> ▷ Q2).
 Proof.
@@ -164,10 +164,10 @@ Global Instance from_or_except_0 P Q1 Q2 :
 Proof. rewrite /FromOr=><-. by rewrite except_0_or. Qed.
 
 (** IntoOr *)
-Global Instance into_or_later `{!SIdxFinite SI} P Q1 Q2 :
+Global Instance into_or_later `{!SIdx.Finite SI} P Q1 Q2 :
   IntoOr P Q1 Q2 → IntoOr (▷ P) (▷ Q1) (▷ Q2).
 Proof. rewrite /IntoOr=>->. by rewrite later_or. Qed.
-Global Instance into_or_laterN `{!SIdxFinite SI} n P Q1 Q2 :
+Global Instance into_or_laterN `{!SIdx.Finite SI} n P Q1 Q2 :
   IntoOr P Q1 Q2 → IntoOr (▷^n P) (▷^n Q1) (▷^n Q2).
 Proof. rewrite /IntoOr=>->. by rewrite laterN_or. Qed.
 Global Instance into_or_except_0 P Q1 Q2 :
@@ -190,10 +190,10 @@ Global Instance from_exist_except_0 {A} P (Φ : A → PROP) :
 Proof. rewrite /FromExist=> <-. by rewrite except_0_exist_2. Qed.
 
 (** IntoExist *)
-Global Instance into_exist_later `{!SIdxFinite SI} {A} P (Φ : A → PROP) name :
+Global Instance into_exist_later `{!SIdx.Finite SI} {A} P (Φ : A → PROP) name :
   IntoExist P Φ name → Inhabited A → IntoExist (▷ P) (λ a, ▷ (Φ a))%I name.
 Proof. rewrite /IntoExist=> HP ?. by rewrite HP later_exist. Qed.
-Global Instance into_exist_laterN `{!SIdxFinite SI}  {A} n P (Φ : A → PROP) name :
+Global Instance into_exist_laterN `{!SIdx.Finite SI}  {A} n P (Φ : A → PROP) name :
   IntoExist P Φ name → Inhabited A → IntoExist (▷^n P) (λ a, ▷^n (Φ a))%I name.
 Proof. rewrite /IntoExist=> HP ?. by rewrite HP laterN_exist. Qed.
 Global Instance into_exist_except_0 {A} P (Φ : A → PROP) name :

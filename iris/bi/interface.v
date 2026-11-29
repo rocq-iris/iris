@@ -212,20 +212,20 @@ Section bi_mixin.
     bi_mixin_later_forall_2 {A} (Φ : A → PROP) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a;
     (** The commuting law for later [▷] with existentials [∃] only holds for
     finite step-indexing, it is inconsistent in a transfinite setting. This
-    law is thus conditionally available for [SIdxFinite SI].
+    law is thus conditionally available for [SIdx.Finite SI].
 
-    Instead of making this law parametric on the [SIdxFinite], we could have
+    Instead of making this law parametric on the [SIdx.Finite], we could have
     removed the law from the BI interface and used a separate type class (say,
     [BiFinite]). The current approach reduces the number of classes by one, and
     ensures that every finite BI satisfies the commuting laws. The current
-    approach also avoids us from having to add both [SIdxFinite] and [BiFinite]
+    approach also avoids us from having to add both [SIdx.Finite] and [BiFinite]
     to some lemmas.
 
     When instantiating the interface specifically for a BI with transfinite
     step-indexing (i.e., a BI that is not parametric in [SI]), then the lemma
     [SIdx.limit_finite can be used to derive a contradiction. *)
     (* marked [_internal] because the temporary except-0 notation is used *)
-    bi_mixin_later_exist_except_0_internal `{!SIdxFinite SI} {A} (Φ : A → PROP) :
+    bi_mixin_later_exist_except_0_internal `{!SIdx.Finite SI} {A} (Φ : A → PROP) :
       (▷ ∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a);
     (** The following law is a variant of the above that also works in a
     transfinite setting. For finite step-indexing, this law is strictly weaker
@@ -238,7 +238,7 @@ Section bi_mixin.
     (** Similarly to the commuting rule for later [▷] with existentials [∃],
     the version for separating conjunction [∗] is also inconsistent in a
     transfinite setting. *)
-    bi_mixin_later_sep_1 `{!SIdxFinite SI} P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
+    bi_mixin_later_sep_1 `{!SIdx.Finite SI} P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q;
     bi_mixin_later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q);
     (** And a similar weaker version that holds in a transfinite setting, and is
     derivable from the above for finite step-indexing. *)
@@ -264,7 +264,7 @@ Section bi_mixin.
 
   (** We provide smart constructors for BIs with finite step-indexing, i.e, BIs
   where the commuting laws of later [▷] with existentials [∃] and separating
-  conjunction [∗] hold without [SIdxFinite SI] condition. The unconditional
+  conjunction [∗] hold without [SIdx.Finite SI] condition. The unconditional
   versions of these rules imply that step-indexing is finite, and allow us to
   derive the [<only0>] laws from these commuting laws, using:
 
@@ -713,7 +713,7 @@ Lemma only_0_exist_1_internal {A} (Φ : A → PROP) :
    <only0> (∃ a, Φ a) ⊢ ∃ a, <only0> Φ a.
 Proof. eapply bi_mixin_only_0_exist_1_internal, bi_bi_later_mixin. Qed.
 (* marked [_internal] because the temporary except-0 notation is used *)
-Lemma later_exist_except_0_internal `{!SIdxFinite SI} {A} (Φ : A → PROP) :
+Lemma later_exist_except_0_internal `{!SIdx.Finite SI} {A} (Φ : A → PROP) :
   (▷ ∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
 Proof.
   eapply bi_mixin_later_exist_except_0_internal; [apply bi_bi_later_mixin|done].
@@ -722,7 +722,7 @@ Qed.
 (* marked [_internal] because the temporary only-0 notation is used *)
 Lemma only_0_sep_1_internal P Q : <only0> (P ∗ Q) ⊢ <only0> P ∗ <only0> Q.
 Proof. eapply bi_mixin_only_0_sep_1_internal, bi_bi_later_mixin. Qed.
-Lemma later_sep_1 `{!SIdxFinite SI} P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q.
+Lemma later_sep_1 `{!SIdx.Finite SI} P Q : ▷ (P ∗ Q) ⊢ ▷ P ∗ ▷ Q.
 Proof. eapply bi_mixin_later_sep_1; [apply bi_bi_later_mixin|done]. Qed.
 Lemma later_sep_2 P Q : ▷ P ∗ ▷ Q ⊢ ▷ (P ∗ Q).
 Proof. eapply bi_mixin_later_sep_2, bi_bi_later_mixin. Qed.

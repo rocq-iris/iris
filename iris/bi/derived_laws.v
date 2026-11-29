@@ -1748,9 +1748,9 @@ Global Instance bi_persistently_sep_entails_homomorphism :
 Proof. split; [by apply _ ..|]. simpl. apply persistently_emp_intro. Qed.
 
 (* Limits *)
-(** These lemmas need [SIdxFinite], see comment of [limit_preserving_equiv]. *)
+(** These lemmas need [SIdx.Finite], see comment of [limit_preserving_equiv]. *)
 Lemma limit_preserving_entails
-    `{!SIdxFinite SI} {A : ofe} `{!Cofe A} (Φ Ψ : A → PROP) :
+    `{!SIdx.Finite SI} {A : ofe} `{!Cofe A} (Φ Ψ : A → PROP) :
   NonExpansive Φ → NonExpansive Ψ → LimitPreserving (λ x, Φ x ⊢ Ψ x).
 Proof.
   intros. apply limit_preserving_ext with (λ x, True ⊣⊢ (Φ x → Ψ x)).
@@ -1758,11 +1758,11 @@ Proof.
   - apply limit_preserving_equiv; solve_proper.
 Qed.
 Lemma limit_preserving_emp_valid
-    `{!SIdxFinite SI} {A : ofe} `{!Cofe A} (Φ : A → PROP) :
+    `{!SIdx.Finite SI} {A : ofe} `{!Cofe A} (Φ : A → PROP) :
   NonExpansive Φ → LimitPreserving (λ x, ⊢ Φ x).
 Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
 Global Instance limit_preserving_Persistent
-    `{!SIdxFinite SI} {A : ofe} `{!Cofe A} (Φ : A → PROP) :
+    `{!SIdx.Finite SI} {A : ofe} `{!Cofe A} (Φ : A → PROP) :
   NonExpansive Φ → LimitPreserving (λ x, Persistent (Φ x)).
 Proof. intros. apply limit_preserving_entails; solve_proper. Qed.
 

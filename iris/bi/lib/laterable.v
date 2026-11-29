@@ -28,7 +28,7 @@ Section instances.
   (** Many of the lemmas rely on distribution of [▷] and [∗], which only holds
   when using finite step-indexing. In the future, we could investigate if an
   alternative definition exists that works in the transfinite setting. *)
-  Context `{!SIdxFinite SI, !BiPersistentlyExist PROP}.
+  Context `{!SIdx.Finite SI, !BiPersistentlyExist PROP}.
   Implicit Types P : PROP.
   Implicit Types Ps : list PROP.
 
