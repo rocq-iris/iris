@@ -122,7 +122,7 @@ Notation "n ≤ m" := (le n m) : sidx_scope.
 
 Global Hint Extern 0 (_ ≤ _)%sidx => reflexivity : core.
 
-Abbreviation is_succ := (is_succ' (<)).
+Global Abbreviation is_succ := (is_succ' (<)).
 
 (** There is *no* step-indexing, i.e., [SI] has a single [0ᵢ] element. *)
 Class Trivial (SI : sidx) :=
