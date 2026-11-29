@@ -4,6 +4,7 @@ iris/prelude/options.v
 iris/prelude/prelude.v
 iris/algebra/stepindex.v
 iris/algebra/stepindex_finite.v
+iris/algebra/stepindex_trivial.v
 iris/algebra/monoid.v
 iris/algebra/cmra.v
 iris/algebra/big_op.v

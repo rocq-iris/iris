@@ -23,23 +23,21 @@ Note that transfinite step-indexing is not a strict improvement on finite
 step-indexing (i.e., step-indexing with natural numbers)—they are incomparable
 (see the paper on "Transfinite Iris" for an explanation of the trade-offs,
 which can be found at https://doi.org/10.1145/3453483.3454031). Thus, to retain
-the benefits of both, we make definitions parametric instead of specialized to
-natural numbers or a particular type of ordinals. *)
+the benefits of both, we make our definitions parametric instead of specialized
+to natural numbers or a particular type of ordinals. By making our definitions
+parametric, we also allow for *no* step indexing. *)
 
 (** An index type [I] comes with
 - a well-founded strict linear order [sidx_lt] (written [i < j]),
 - a total linear order [sidx_le] (written [i ≤ j]),
 - a zero index [sidx_zero] (written [0ᵢ]),
-- and a successor operation on indices [sidx_succ] (written [Sᵢ]).
 
 The less-or-equal relation [≤] must be compatible with the less-than relation
 [<] ([sidx_mixin_le_lteq]). That is, [i ≤ j] iff [i < j] or [i = j]. The [0ᵢ]
-index has to be the smallest step-index (i.e., [¬ i < 0ᵢ] for all [i]) and the
-successor operation [Sᵢ] should yield for a step-index [i] the least index
-greater than [i]. The strict order [<] should be _computationally_ decidable,
-and, finally, it should be computationally decidable whether a given step-index
-is a limit index (i.e., it cannot be reached from any predecessor by applying
-the successor operation).
+index has to be the smallest step-index (i.e., [¬ i ≺ 0ᵢ] for all [i]). The
+strict order [<] should be _computationally_ decidable, and, finally, it should
+be computationally decidable whether a given step-index is a limit index (i.e.,
+it cannot be reached from any less element through immediate successors).
 
 The less-or-equal operation [sidx_le] is not strictly necessary since [i ≤ j]
 is equivalent to [i < j] or [i = j]. We add it as an additional parameter to
@@ -52,20 +50,24 @@ Declare Scope sidx_scope.
 Delimit Scope sidx_scope with sidx.
 
 Module SIdx.
-Record Mixin {I} (lt le : relation I) (zero : I) (succ : I → I) := {
+(** [sn] is a successor of [n] if it is the least element above [n]. *)
+(** The abbreviation [is_succ] below instantiates [R] with [(<)]. *)
+Definition is_succ' {A} (R : relation A) (n sn : A) :=
+  R n sn ∧ ¬∃ n', R n n' ∧ R n' sn.
+
+Record Mixin {I} (lt le : relation I) (zero : I) := {
   mixin_lt_trans : Transitive lt;
   mixin_lt_wf : well_founded lt;
   mixin_lt_trichotomy : TrichotomyT lt;
   mixin_le_lteq n m : le n m ↔ lt n m ∨ n = m;
   mixin_nlt_0_r n : ¬lt n zero;
-  mixin_lt_succ_diag_r n : lt n (succ n);
-  mixin_le_succ_l_2 n m : lt n m → le (succ n) m;
   (** An index is either a successor or a limit index. The second disjunct in
   [weak_case] considers [0ᵢ] to be a limit index, which is often not desired. So
   typically, instead of [weak_case] you want to use [case] which has an
   explicit disjunct for [0ᵢ] and uses [limit] to define limit indices,
   excluding [0ᵢ]. *)
-  mixin_weak_case n : {m | n = succ m} + (∀ m, lt m n → lt (succ m) n);
+  mixin_weak_case n :
+    { m | is_succ' lt m n } + (∀ m sm, lt m n → is_succ' lt m sm → lt sm n);
 }.
 
 (** [sidx] is both a canonical structure and a typeclass.
@@ -89,17 +91,15 @@ Structure sidx := SIdx {
   lt : relation car;
   le : relation car;
   zero : car;
-  succ : car → car;
-  mixin : Mixin lt le zero succ;
+  mixin : Mixin lt le zero;
 }.
 
 Existing Class sidx.
-Global Arguments SIdx _ {_ _ _ _} _.
+Global Arguments SIdx _ {_ _ _} _.
 Global Arguments car {_}.
 Global Arguments lt {_}.
 Global Arguments le {_}.
 Global Arguments zero {_}.
-Global Arguments succ {_} _.
 
 Bind Scope sidx_scope with car.
 
@@ -111,7 +111,7 @@ that only works for "concrete" number types defined as an [Inductive] (not
 "abstract" number types represented by a class). One also cannot overload [S]
 since it is a constructor (of [nat]) and not a [Notation]. *)
 Notation "0ᵢ" := zero (at level 0).
-Notation "'Sᵢ'" := succ (at level 0).
+Reserved Notation "'Sᵢ'" (at level 0).
 
 (** The remaining operations have notations in the `%sidx` scope. *)
 Notation "(<)" := lt (only parsing) : sidx_scope.
@@ -122,9 +122,29 @@ Notation "n ≤ m" := (le n m) : sidx_scope.
 
 Global Hint Extern 0 (_ ≤ _)%sidx => reflexivity : core.
 
-(** Finite indices are exactly the natural numbers *)
+Abbreviation is_succ := (is_succ' (<)).
+
+(** There is *no* step-indexing, i.e., [SI] has a single [0ᵢ] element. *)
+Class Trivial (SI : sidx) :=
+  trivial_all_0 n : n = 0ᵢ.
+
+(** There is *finite* step-indexing, i.e., [SI] does not contain limit
+elements. This means we can map [SI] to the natural numbers. Note that
+[SIdxFinite] still allows for no step-indexing, then there are simply no
+successors. *)
 Class Finite (SI : sidx) :=
-  finite_zero_or_succ n : n = 0ᵢ ∨ ∃ m, n = Sᵢ m.
+  finite_zero_or_is_succ n : n = 0ᵢ ∨ ∃ m, is_succ m n.
+
+(** We have a successor operation [Sᵢ], so step-indexing is non-trivial. *)
+Class Succ (SI : sidx) := {
+  succ : SI → SI;
+  succ_is_succ n : is_succ n (succ n);
+}.
+Global Arguments succ {_ _} _.
+Global Notation "'Sᵢ'" := succ (at level 0).
+
+Global Instance trivial_finite {SI} : Trivial SI → Finite SI.
+Proof. intros ? n. by left. Qed.
 
 Section sidx.
   Context {SI : sidx}.
@@ -142,11 +162,8 @@ Section sidx.
   Proof. eapply mixin_le_lteq, mixin. Qed.
   Lemma nlt_0_r n : ¬ n < 0ᵢ.
   Proof. eapply mixin_nlt_0_r, mixin. Qed.
-  Lemma lt_succ_diag_r n : n < Sᵢ n.
-  Proof. eapply mixin_lt_succ_diag_r, mixin. Qed.
-  Lemma le_succ_l_2 n m : n < m → Sᵢ n ≤ m.
-  Proof. eapply mixin_le_succ_l_2, mixin. Qed.
-  Lemma weak_case n : { m | n = Sᵢ m } + (∀ m, m < n → Sᵢ m < n).
+  Lemma weak_case n :
+    { m | is_succ m n } + (∀ m sm, m < n → is_succ m sm → sm < n).
   Proof. eapply mixin_weak_case, mixin. Qed.
 
   (** * Limit indices *)
@@ -156,7 +173,9 @@ Section sidx.
   to think of 0 as a special case rather than a degenerate limit index. We
   therefore exclude 0 from the notion of limit indices. *)
   Record limit (n : SI) := Limit {
-    limit_gt_S m : m < n → Sᵢ m < n;
+    limit_gt_is_succ m sm :
+      (* See [limit_gt_succ : m < n → Sᵢ m < n] when [Sᵢ] is present *)
+      m < n → is_succ m sm → sm < n;
     limit_neq_0 : n ≠ 0ᵢ;
   }.
 
@@ -193,34 +212,6 @@ Section sidx.
   Lemma le_lt_trans n m p : n ≤ m → m < p → n < p.
   Proof. intros [| ->]%le_lteq ?; [|done]. by trans m. Qed.
 
-  Lemma le_succ_l n m : Sᵢ n ≤ m ↔ n < m.
-  Proof.
-    split; [|apply le_succ_l_2].
-    intros. eapply lt_le_trans; [|done]. apply lt_succ_diag_r.
-  Qed.
-  Lemma lt_succ_r n m : n < Sᵢ m ↔ n ≤ m.
-  Proof.
-    split.
-    - intros. destruct (total (≤) n m) as [|[H1| ->]%le_lteq]; eauto.
-      destruct (irreflexivity (<) n). eapply lt_le_trans; [done|].
-      by apply le_succ_l.
-    - intros. eapply le_lt_trans; [done|]. apply lt_succ_diag_r.
-  Qed.
-
-  Lemma succ_le_mono n m : n ≤ m ↔ Sᵢ n ≤ Sᵢ m.
-  Proof. by rewrite le_succ_l lt_succ_r. Qed.
-  Lemma succ_lt_mono n m : n < m ↔ Sᵢ n < Sᵢ m.
-  Proof. by rewrite lt_succ_r le_succ_l. Qed.
-
-  Global Instance succ_inj : Inj (=) (=) Sᵢ.
-  Proof.
-    intros n m Heq.
-    apply (anti_symm (≤)); apply succ_le_mono; by rewrite Heq.
-  Qed.
-
-  Lemma le_succ_diag_r n : n ≤ Sᵢ n.
-  Proof. apply lt_le_incl, lt_succ_diag_r. Qed.
-
   Lemma neq_0_lt_0 n : n ≠ 0ᵢ ↔ 0ᵢ < n.
   Proof.
     split.
@@ -254,9 +245,6 @@ Section sidx.
     - intros [? Heq]. apply lt_nge=> ?. by apply Heq, (anti_symm (≤)).
   Qed.
 
-  Lemma nlt_succ_r n m : ¬ m < Sᵢ n ↔ n < m.
-  Proof. by rewrite -le_ngt le_succ_l. Qed.
-
   (** These instances have a very high cost, so that the default instances for
   [nat] are prefered over these ones in case of finite step indexing. *)
   Global Instance eq_dec : EqDecision SI | 1000.
@@ -281,13 +269,27 @@ Section sidx.
   Lemma le_0_r n : n ≤ 0ᵢ ↔ n = 0ᵢ.
   Proof. split; [|by intros ->]. intros. by apply (anti_symm (≤)), le_0_l. Qed.
 
-  Lemma neq_succ_0 n : Sᵢ n ≠ 0ᵢ.
-  Proof. apply neq_0_lt_0, lt_succ_r, le_0_l. Qed.
+  Lemma is_succ_lt n sn : is_succ n sn → n < sn.
+  Proof. intros [??]; auto. Qed.
+  Lemma is_succ_0 n m : ¬is_succ n 0ᵢ.
+  Proof. intros []%is_succ_lt%nlt_0_r. Qed.
 
-  Lemma succ_neq n : n ≠ Sᵢ n.
+  Lemma is_succ_gt_l n sn m : is_succ n sn → n < m → sn ≤ m.
+  Proof. intros [??] ?. apply le_ngt=> ?. naive_solver. Qed.
+  Lemma is_succ_lt_r n sn m : is_succ n sn → m < sn → m ≤ n.
+  Proof. intros [??] ?. apply le_ngt=> ?. naive_solver. Qed.
+
+  Lemma is_succ_unique_l n sn1 sn2 :
+    is_succ n sn1 → is_succ n sn2 → sn1 = sn2.
   Proof.
-    intros Hn. destruct (irreflexivity (<) n). rewrite {2}Hn.
-    apply lt_succ_diag_r.
+    intros. apply (anti_symm (≤));
+      eauto using is_succ_gt_l, lt_le_incl, is_succ_lt.
+  Qed.
+  Lemma is_succ_unique_r n1 n2 sn :
+    is_succ n1 sn → is_succ n2 sn → n1 = n2.
+  Proof.
+    intros. apply (anti_symm (≤));
+      eauto using is_succ_lt_r, lt_le_incl, is_succ_lt.
   Qed.
 
   Lemma limit_0 : ¬limit 0ᵢ.
@@ -295,95 +297,175 @@ Section sidx.
   Lemma limit_lt_0 n : limit n → 0ᵢ < n.
   Proof. intros. apply neq_0_lt_0; intros ->. by apply limit_0. Qed.
 
-  Lemma limit_S n : ¬limit (Sᵢ n).
+  Lemma limit_is_succ n sn : is_succ n sn → ¬limit sn.
   Proof.
-    intros [Hlim _]. apply (irreflexivity (<) (Sᵢ n)), Hlim, lt_succ_diag_r.
+    intros ? [Hlim _].
+    eapply (irreflexivity (<) sn), Hlim; eauto using is_succ_lt.
   Qed.
 
   Lemma limit_finite `{!Finite SI} n : ¬limit n.
   Proof.
-    destruct (finite_zero_or_succ n) as [->|[m ->]]; auto using limit_0, limit_S.
+    destruct (finite_zero_or_is_succ n) as [->|[m ?]];
+      eauto using limit_0, limit_is_succ.
   Qed.
 
-  Lemma case n : (n = 0ᵢ) + { m | n = Sᵢ m } + limit n.
+  Lemma case n : (n = 0ᵢ) + { m | is_succ m n } + limit n.
   Proof.
     destruct (decide (n = 0ᵢ)); [by auto|].
     destruct (weak_case n); by auto using limit.
   Qed.
 
-  (** * Ordinal recursion *)
-  (** We define the standard recursion scheme for ordinal induction (i.e.,
-  transfinite induction) [rec] with the right "unfolding" lemmas:
+  Section succ.
+    Context `{!Succ SI}.
 
-    P 0 →
-    (∀ i, P i → P (Sᵢ i)) →
-    (∀ i, limit i, (∀ j, j < i → P j) → P i) →
-    ∀ i, P i *)
-  Lemma lt_succ_diag_r' n m : n = Sᵢ m → m < n.
-  Proof. intros ->. apply lt_succ_diag_r. Qed.
+    Lemma is_succ_succ n sn : is_succ n sn ↔ sn = Sᵢ n.
+    Proof.
+      split; [|intros ->; apply succ_is_succ].
+      intros. by eapply is_succ_unique_l, succ_is_succ.
+    Qed.
 
-  Definition rec (P : SI → Type)
-      (s : P 0ᵢ)
-      (f : ∀ n, P n → P (Sᵢ n))
-      (lim : ∀ n, limit n → (∀ m, m < n → P m) → P n) :
-      ∀ n, P n :=
-    Fix lt_wf _ $ λ n IH,
-      match case n with
-      | inl (inl EQ) => eq_rect_r P s EQ
-      | inl (inr (m ↾ EQ)) => eq_rect_r P (f m (IH m (lt_succ_diag_r' _ _ EQ))) EQ
-      | inr Hlim => lim n Hlim IH
-      end.
+    Lemma lt_succ_diag_r n : n < Sᵢ n.
+    Proof. apply succ_is_succ. Qed.
+    Lemma le_succ_l_2 n m : n < m → Sᵢ n ≤ m.
+    Proof.
+      intros. apply le_ngt=> ?.
+      destruct (succ_is_succ n) as [_ []]. by exists m.
+    Qed.
 
-  Definition rec_lim_ext {P : SI → Type}
-      (lim : ∀ n, limit n → (∀ m, m < n → P m) → P n) :=
-    ∀ n Hn Hn' f g,
-      (∀ m Hm, f m Hm = g m Hm) →
-      lim n Hn f = lim n Hn' g.
+    Lemma le_succ_l n m : Sᵢ n ≤ m ↔ n < m.
+    Proof.
+      split; [|apply le_succ_l_2].
+      intros. eapply lt_le_trans; [|done]. apply lt_succ_diag_r.
+    Qed.
+    Lemma lt_succ_r n m : n < Sᵢ m ↔ n ≤ m.
+    Proof.
+      split.
+      - intros. destruct (total (≤) n m) as [|[H1| ->]%le_lteq]; eauto.
+        destruct (irreflexivity (<) n). eapply lt_le_trans; [done|].
+        by apply le_succ_l.
+      - intros. eapply le_lt_trans; [done|]. apply lt_succ_diag_r.
+    Qed.
 
-  Lemma rec_unfold P s f lim n :
-    rec_lim_ext lim →
-    rec P s f lim n =
-      match case n with
-      | inl (inl EQ) => eq_rect_r P s EQ
-      | inl (inr (m ↾ EQ)) => eq_rect_r P (f m (rec P s f lim m)) EQ
-      | inr Hlim => lim n Hlim (λ m _, rec P s f lim m)
-      end.
-  Proof.
-    intros Hext. unfold rec at 1. apply Fix_eq=> m g h EQ.
-    destruct (case m) as [[?|[m' ->]]|?]; [done| |by auto].
-    rewrite /eq_rect_r /= EQ //.
-  Qed.
+    Lemma succ_le_mono n m : n ≤ m ↔ Sᵢ n ≤ Sᵢ m.
+    Proof. by rewrite le_succ_l lt_succ_r. Qed.
 
-  Lemma rec_zero P s f lim : rec P s f lim 0ᵢ = s.
-  Proof.
-    rewrite /rec /Fix. destruct (lt_wf 0ᵢ); simpl.
-    destruct (case 0ᵢ) as [[H0|[m ?]]|?].
-    - by rewrite (proof_irrel H0 (eq_refl _)).
-    - by destruct (neq_succ_0 m).
-    - by destruct limit_0.
-  Qed.
+    Lemma succ_lt_mono n m : n < m ↔ Sᵢ n < Sᵢ m.
+    Proof. by rewrite lt_succ_r le_succ_l. Qed.
 
-  Lemma rec_succ P s f lim n :
-    rec_lim_ext lim →
-    rec P s f lim (Sᵢ n) = f n (rec P s f lim n).
-  Proof.
-    intros Hext. rewrite rec_unfold //.
-    destruct (case _) as [[?|[m Hm]]|?].
-    - by destruct (neq_succ_0 n).
-    - apply (inj _) in Hm as Hm'; subst. by rewrite (proof_irrel Hm (eq_refl _)).
-    - by destruct (limit_S n).
-  Qed.
+    Global Instance succ_inj : Inj (=) (=) Sᵢ.
+    Proof.
+      intros n m Heq.
+      apply (anti_symm (≤)); apply succ_le_mono; by rewrite Heq.
+    Qed.
 
-  Lemma rec_lim P s f lim n Hn :
-    rec_lim_ext lim →
-    rec P s f lim n = lim n Hn (λ m _, rec P s f lim m).
-  Proof.
-    intros Hext. rewrite rec_unfold //.
-    destruct (case _) as [[->|[m ->]]|[Hlim H0]].
-    - by destruct limit_0.
-    - by destruct (limit_S m).
-    - by apply Hext.
-  Qed.
+    Lemma le_succ_diag_r n : n ≤ Sᵢ n.
+    Proof. apply lt_le_incl, lt_succ_diag_r. Qed.
+    Lemma nlt_succ_r n m : ¬ m < Sᵢ n ↔ n < m.
+    Proof. by rewrite -le_ngt le_succ_l. Qed.
+
+    Lemma neq_succ_0 n : Sᵢ n ≠ 0ᵢ.
+    Proof. apply neq_0_lt_0, lt_succ_r, le_0_l. Qed.
+
+    Lemma succ_neq n : n ≠ Sᵢ n.
+    Proof.
+      intros Hn. destruct (irreflexivity (<) n). rewrite {2}Hn.
+      apply lt_succ_diag_r.
+    Qed.
+
+    Lemma limit_gt_succ n m : limit n → m < n → Sᵢ m < n.
+    Proof. intros [??]; eauto using @succ_is_succ. Qed.
+
+    Lemma limit_alt n : limit n ↔ (∀ m, m < n → Sᵢ m < n) ∧ n ≠ 0ᵢ.
+    Proof.
+      split; [by eauto using limit_gt_succ, limit_neq_0|].
+      intros [??]; split; [|done]. intros m m' ? ->%is_succ_succ. eauto.
+    Qed.
+
+    Lemma limit_succ n : ¬limit (Sᵢ n).
+    Proof. eapply limit_is_succ, succ_is_succ. Qed.
+
+    Lemma case_succ n : (n = 0ᵢ) + { m | n = Sᵢ m } + limit n.
+    Proof. destruct (case n) as [[?|[??%is_succ_succ]]|?]; eauto. Qed.
+
+    Lemma finite_zero_or_succ `{!Finite SI} n : n = 0ᵢ ∨ ∃ m, n = Sᵢ m.
+    Proof.
+     destruct (finite_zero_or_is_succ n) as [?|[m ?%is_succ_succ]]; eauto.
+    Qed.
+
+    (** * Ordinal recursion *)
+    (** We define the standard recursion scheme for ordinal induction (i.e.,
+    transfinite induction) [rec] with the right "unfolding" lemmas:
+
+      P 0 →
+      (∀ i, P i → P (Sᵢ i)) →
+      (∀ i, limit i, (∀ j, j < i → P j) → P i) →
+      ∀ i, P i *)
+    Lemma lt_succ_diag_r' n m : n = Sᵢ m → m < n.
+    Proof. intros ->. apply lt_succ_diag_r. Qed.
+
+    Definition rec (P : SI → Type)
+        (s : P 0ᵢ)
+        (f : ∀ n, P n → P (Sᵢ n))
+        (lim : ∀ n, limit n → (∀ m, m < n → P m) → P n) :
+        ∀ n, P n :=
+      Fix lt_wf _ $ λ n IH,
+        match case_succ n with
+        | inl (inl EQ) => eq_rect_r P s EQ
+        | inl (inr (m ↾ EQ)) => eq_rect_r P (f m (IH m (lt_succ_diag_r' _ _ EQ))) EQ
+        | inr Hlim => lim n Hlim IH
+        end.
+
+    Definition rec_lim_ext {P : SI → Type}
+        (lim : ∀ n, limit n → (∀ m, m < n → P m) → P n) :=
+      ∀ n Hn Hn' f g,
+        (∀ m Hm, f m Hm = g m Hm) →
+        lim n Hn f = lim n Hn' g.
+
+    Lemma rec_unfold P s f lim n :
+      rec_lim_ext lim →
+      rec P s f lim n =
+        match case_succ n with
+        | inl (inl EQ) => eq_rect_r P s EQ
+        | inl (inr (m ↾ EQ)) => eq_rect_r P (f m (rec P s f lim m)) EQ
+        | inr Hlim => lim n Hlim (λ m _, rec P s f lim m)
+        end.
+    Proof.
+      intros Hext. unfold rec at 1. apply Fix_eq=> m g h EQ.
+      destruct (case_succ m) as [[?|[m' ?]]|?]; [done| |by auto].
+      rewrite /eq_rect_r /= EQ //.
+    Qed.
+
+    Lemma rec_zero P s f lim : rec P s f lim 0ᵢ = s.
+    Proof.
+      rewrite /rec /Fix. destruct (lt_wf 0ᵢ); simpl.
+      destruct (case_succ 0ᵢ) as [[H0|[m Hm]]|?].
+      - by rewrite (proof_irrel H0 (eq_refl _)).
+      - by destruct (neq_succ_0 m).
+      - by destruct limit_0.
+    Qed.
+
+    Lemma rec_succ P s f lim n :
+      rec_lim_ext lim →
+      rec P s f lim (Sᵢ n) = f n (rec P s f lim n).
+    Proof.
+      intros Hext. rewrite rec_unfold //.
+      destruct (case_succ _) as [[?|[m Hm]]|?].
+      - by destruct (neq_succ_0 n).
+      - apply (inj _) in Hm as Hm'; subst. by rewrite (proof_irrel Hm (eq_refl _)).
+      - by destruct (limit_succ n).
+    Qed.
+
+    Lemma rec_lim P s f lim n Hn :
+      rec_lim_ext lim →
+      rec P s f lim n = lim n Hn (λ m _, rec P s f lim m).
+    Proof.
+      intros Hext. rewrite rec_unfold //.
+      destruct (case_succ _) as [[->|[m ->]]|[Hlim H0]].
+      - by destruct limit_0.
+      - by destruct (limit_succ m).
+      - by apply Hext.
+    Qed.
+  End succ.
 End sidx.
 End SIdx.
 

@@ -437,7 +437,7 @@ Proof. intros Hyv [z ?]; setoid_subst; eauto using cmra_validN_op_l. Qed.
 
 Lemma cmra_includedN_le n m x y : x ≼{n} y → m ≤ n → x ≼{m} y.
 Proof. by intros [z Hz] H; exists z; eapply dist_le. Qed.
-Lemma cmra_includedN_S n x y : x ≼{Sᵢ n} y → x ≼{n} y.
+Lemma cmra_includedN_S `{!SIdx.Succ SI} n x y : x ≼{Sᵢ n} y → x ≼{n} y.
 Proof. intros ?. by eapply cmra_includedN_le, SIdx.le_succ_diag_r. Qed.
 
 Lemma cmra_includedN_l n x y : x ≼{n} x ⋅ y.

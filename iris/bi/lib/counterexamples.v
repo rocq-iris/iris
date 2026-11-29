@@ -48,7 +48,7 @@ Module löb_em. Section löb_em.
     - iExFalso. iLöb as "IH". iSpecialize ("HnotP" with "IH"). done.
   Qed.
 
-  Lemma later_inconsistent `{!Sbi PROP} : ⊢@{PROP} False.
+  Lemma later_inconsistent `{!SIdx.Succ SI, !Sbi PROP} : ⊢@{PROP} False.
   Proof. apply later_soundness, later_anything. Qed.
 End löb_em. End löb_em.
 
