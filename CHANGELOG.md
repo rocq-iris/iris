@@ -29,6 +29,15 @@ Iris now depends on rocq-elpi (version 3).
   (by Simcha van Collem)
 * Move all step-index names into the module `SIdx`.
 * Rename `finite_index` into `SIdx.finite_zero_or_succ`.
+* Extend `sidx` with support for *no* step indexing, by removing the successor
+  operation `Sᵢ` from the interface. Instead, `is_succ` exists as a (derived)
+  predicate to tell whether one step-index is the direct successor of another.
+  + The successor is part of a new class `SIdx.Succ`.
+  + The new class `SIdx.Trivial` says that all step-indices are `0`.
+  + The file `stepindex_trivial` provides an instance of trivial step indexing
+    based on the unit type.
+  + The primitive `sidx` laws are phrased in terms of `is_succ`. Versions
+    involving `Sᵢ` are provided for `SIdx.Succ` and retain their original names.
 
 **Changes in `si_logic`:**
 
@@ -111,6 +120,8 @@ Iris now depends on rocq-elpi (version 3).
 * Add lemma `cmra_only_0_opI`.
 * Add lemmas `cmra_only_0_extendI` and `cmra_later_opI`. Rename existing lemma
   `cmra_later_opI` → `cmra_later_extendI_total`.
+* Add existential property `exist_soundness` for BIs with trivial step-indexing
+  (i.e., `SIdx.Trivial`).
 
 **Changes in `proofmode`:**
 
