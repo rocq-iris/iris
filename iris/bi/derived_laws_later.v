@@ -46,10 +46,10 @@ Proof.
 Qed.
 Lemma later_exist_2 {A} (Φ : A → PROP) : (∃ a, ▷ Φ a) ⊢ ▷ (∃ a, Φ a).
 Proof. apply exist_elim; eauto using exist_intro. Qed.
-Lemma later_exist_except_0 `{!SIdxFinite SI} {A} (Φ : A → PROP) :
+Lemma later_exist_except_0 `{!SIdx.Finite SI} {A} (Φ : A → PROP) :
   ▷ (∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
 Proof. apply later_exist_except_0_internal. Qed.
-Lemma later_exist `{!SIdxFinite SI, !Inhabited A} (Φ : A → PROP) :
+Lemma later_exist `{!SIdx.Finite SI, !Inhabited A} (Φ : A → PROP) :
   ▷ (∃ a, Φ a) ⊣⊢ (∃ a, ▷ Φ a).
 Proof.
   apply: anti_symm; [|apply later_exist_2].
@@ -60,11 +60,11 @@ Lemma later_and P Q : ▷ (P ∧ Q) ⊣⊢ ▷ P ∧ ▷ Q.
 Proof. rewrite !and_alt later_forall. by apply forall_proper=> -[]. Qed.
 Lemma later_or_2 P Q : ▷ P ∨ ▷ Q ⊢ ▷ (P ∨ Q).
 Proof. rewrite !or_alt -later_exist_2. by f_equiv=> -[]. Qed.
-Lemma later_or `{!SIdxFinite SI} P Q : ▷ (P ∨ Q) ⊣⊢ ▷ P ∨ ▷ Q.
+Lemma later_or `{!SIdx.Finite SI} P Q : ▷ (P ∨ Q) ⊣⊢ ▷ P ∨ ▷ Q.
 Proof. rewrite !or_alt later_exist. by apply exist_proper=> -[]. Qed.
 Lemma later_impl P Q : ▷ (P → Q) ⊢ ▷ P → ▷ Q.
 Proof. apply impl_intro_l. by rewrite -later_and impl_elim_r. Qed.
-Lemma later_sep `{!SIdxFinite SI} P Q : ▷ (P ∗ Q) ⊣⊢ ▷ P ∗ ▷ Q.
+Lemma later_sep `{!SIdx.Finite SI} P Q : ▷ (P ∗ Q) ⊣⊢ ▷ P ∗ ▷ Q.
 Proof. apply (anti_symm _); auto using later_sep_1, later_sep_2. Qed.
 Lemma later_wand P Q : ▷ (P -∗ Q) ⊢ ▷ P -∗ ▷ Q.
 Proof. apply wand_intro_l. by rewrite later_sep_2 wand_elim_r. Qed.
@@ -82,7 +82,7 @@ Lemma later_intuitionistically_if_2 p P : □?p ▷ P ⊢ ▷ □?p P.
 Proof. destruct p; simpl; auto using later_intuitionistically_2. Qed.
 Lemma later_absorbingly_2 P : <absorb> ▷ P ⊢ ▷ <absorb> P.
 Proof. by rewrite /bi_absorbingly -later_sep_2 later_True. Qed.
-Lemma later_absorbingly `{!SIdxFinite SI} P : ▷ <absorb> P ⊣⊢ <absorb> ▷ P.
+Lemma later_absorbingly `{!SIdx.Finite SI} P : ▷ <absorb> P ⊣⊢ <absorb> ▷ P.
 Proof. by rewrite /bi_absorbingly later_sep later_True. Qed.
 
 Lemma later_affinely `{!BiAffine PROP} P : ▷ <affine> P ⊣⊢ <affine> ▷ P.
@@ -184,7 +184,7 @@ Proof. apply entails_impl, löb. Qed.
 (** This lemma shows that the (finite) step-index eventually runs out.
 See [lib/counterexamples.v] and [tests/heap_lang.v] for applications of this
 lemma. *)
-Lemma laterN_False `{!SIdxFinite SI, !BiLöb PROP} : ⊢@{PROP} ∃ n, ▷^n False.
+Lemma laterN_False `{!SIdx.Finite SI, !BiLöb PROP} : ⊢@{PROP} ∃ n, ▷^n False.
 Proof.
   rewrite -(löb (∃ n : nat, ▷^n False)%I) later_exist.
   apply entails_impl, exist_elim=> n.
@@ -240,20 +240,20 @@ Lemma laterN_forall {A} n (Φ : A → PROP) : (▷^n ∀ a, Φ a) ⊣⊢ (∀ a,
 Proof. induction n as [|n IH]; simpl; rewrite -?later_forall ?IH; auto. Qed.
 Lemma laterN_exist_2 {A} n (Φ : A → PROP) : (∃ a, ▷^n Φ a) ⊢ ▷^n (∃ a, Φ a).
 Proof. apply exist_elim; eauto using exist_intro, laterN_mono. Qed.
-Lemma laterN_exist `{!SIdxFinite SI, !Inhabited A} n (Φ : A → PROP) :
+Lemma laterN_exist `{!SIdx.Finite SI, !Inhabited A} n (Φ : A → PROP) :
   (▷^n ∃ a, Φ a) ⊣⊢ ∃ a, ▷^n Φ a.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_exist ?IH; auto. Qed.
 Lemma laterN_and n P Q : ▷^n (P ∧ Q) ⊣⊢ ▷^n P ∧ ▷^n Q.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_and ?IH; auto. Qed.
 Lemma laterN_or_2 n P Q : ▷^n P ∨ ▷^n Q ⊢ ▷^n (P ∨ Q).
 Proof. induction n as [|n IH]; simpl; rewrite ?later_or_2 ?IH; auto. Qed.
-Lemma laterN_or `{!SIdxFinite SI} n P Q : ▷^n (P ∨ Q) ⊣⊢ ▷^n P ∨ ▷^n Q.
+Lemma laterN_or `{!SIdx.Finite SI} n P Q : ▷^n (P ∨ Q) ⊣⊢ ▷^n P ∨ ▷^n Q.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_or ?IH; auto. Qed.
 Lemma laterN_impl n P Q : ▷^n (P → Q) ⊢ ▷^n P → ▷^n Q.
 Proof. apply impl_intro_l. by rewrite -laterN_and impl_elim_r. Qed.
 Lemma laterN_sep_2 n P Q : ▷^n P ∗ ▷^n Q ⊢ ▷^n (P ∗ Q).
 Proof. induction n as [|n IH]; simpl; rewrite ?later_sep_2 ?IH; auto. Qed.
-Lemma laterN_sep `{!SIdxFinite SI} n P Q : ▷^n (P ∗ Q) ⊣⊢ ▷^n P ∗ ▷^n Q.
+Lemma laterN_sep `{!SIdx.Finite SI} n P Q : ▷^n (P ∗ Q) ⊣⊢ ▷^n P ∗ ▷^n Q.
 Proof. induction n as [|n IH]; simpl; rewrite -?later_sep ?IH; auto. Qed.
 Lemma laterN_wand n P Q : ▷^n (P -∗ Q) ⊢ ▷^n P -∗ ▷^n Q.
 Proof. apply wand_intro_l. by rewrite laterN_sep_2 wand_elim_r. Qed.
@@ -269,7 +269,7 @@ Lemma laterN_intuitionistically_if_2 n p P : □?p ▷^n P ⊢ ▷^n □?p P.
 Proof. destruct p; simpl; auto using laterN_intuitionistically_2. Qed.
 Lemma laterN_absorbingly_2 n P : <absorb> ▷^n P ⊢ ▷^n <absorb> P.
 Proof. by rewrite /bi_absorbingly -laterN_sep_2 laterN_True. Qed.
-Lemma laterN_absorbingly `{!SIdxFinite SI} n P : ▷^n <absorb> P ⊣⊢ <absorb> ▷^n P.
+Lemma laterN_absorbingly `{!SIdx.Finite SI} n P : ▷^n <absorb> P ⊣⊢ <absorb> ▷^n P.
 Proof. by rewrite /bi_absorbingly laterN_sep laterN_True. Qed.
 
 Global Instance laterN_persistent n P : Persistent P → Persistent (▷^n P).
@@ -593,7 +593,7 @@ Proof.
   by apply and_mono, except_0_intro.
 Qed.
 
-Lemma timeless_laterN `{!SIdxFinite SI} P n :
+Lemma timeless_laterN `{!SIdx.Finite SI} P n :
   Timeless P → ▷^n P ⊢ ▷^n False ∨ P.
 Proof.
   intros. induction n as [|n IH]; simpl; first by auto.
@@ -624,34 +624,34 @@ Proof.
   - apply except_0_True.
 Qed.
 
-Global Instance bi_later_monoid_or_homomorphism `{!SIdxFinite SI} :
+Global Instance bi_later_monoid_or_homomorphism `{!SIdx.Finite SI} :
   WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_later _ PROP).
 Proof. split; try apply _. apply later_or. Qed.
-Global Instance bi_laterN_or_homomorphism `{!SIdxFinite SI} n :
+Global Instance bi_laterN_or_homomorphism `{!SIdx.Finite SI} n :
   WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_laterN _ PROP n).
 Proof. split; try apply _. apply laterN_or. Qed.
-Global Instance bi_except_0_or_homomorphism `{!SIdxFinite SI} :
+Global Instance bi_except_0_or_homomorphism `{!SIdx.Finite SI} :
   WeakMonoidHomomorphism bi_or bi_or (≡) (@bi_except_0 _ PROP).
 Proof. split; try apply _. apply except_0_or. Qed.
 
-Global Instance bi_later_monoid_sep_weak_homomorphism `{!SIdxFinite SI} :
+Global Instance bi_later_monoid_sep_weak_homomorphism `{!SIdx.Finite SI} :
   WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_later _ PROP).
 Proof. split; try apply _. apply later_sep. Qed.
-Global Instance bi_laterN_sep_weak_homomorphism `{!SIdxFinite SI} n :
+Global Instance bi_laterN_sep_weak_homomorphism `{!SIdx.Finite SI} n :
   WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN _ PROP n).
 Proof. split; try apply _. apply laterN_sep. Qed.
-Global Instance bi_except_0_sep_weak_homomorphism `{!SIdxFinite SI} :
+Global Instance bi_except_0_sep_weak_homomorphism `{!SIdx.Finite SI} :
   WeakMonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 _ PROP).
 Proof. split; try apply _. apply except_0_sep. Qed.
 
 Global Instance bi_later_monoid_sep_homomorphism
-    `{!SIdxFinite SI, !BiAffine PROP} :
+    `{!SIdx.Finite SI, !BiAffine PROP} :
   MonoidHomomorphism bi_sep bi_sep (≡) (@bi_later _ PROP).
 Proof. split; try apply _. apply later_emp. Qed.
-Global Instance bi_laterN_sep_homomorphism `{!SIdxFinite SI, !BiAffine PROP} n :
+Global Instance bi_laterN_sep_homomorphism `{!SIdx.Finite SI, !BiAffine PROP} n :
   MonoidHomomorphism bi_sep bi_sep (≡) (@bi_laterN _ PROP n).
 Proof. split; try apply _. apply laterN_emp. Qed.
-Global Instance bi_except_0_sep_homomorphism `{!SIdxFinite SI, !BiAffine PROP} :
+Global Instance bi_except_0_sep_homomorphism `{!SIdx.Finite SI, !BiAffine PROP} :
   MonoidHomomorphism bi_sep bi_sep (≡) (@bi_except_0 _ PROP).
 Proof. split; try apply _. apply except_0_emp. Qed.
 

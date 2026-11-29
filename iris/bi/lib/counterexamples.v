@@ -431,7 +431,7 @@ is unsound. The [fupd_keep_si_pure'] law is used to derive [fupd_keep_plainly],
 which allows `keeping` resources used to establish plain propositions after
 a (non later-eliminating) fancy update. *)
 Module later_credits_plain. Section later_credits_plain.
-  Context `{!SIdxFinite SI, !BiPersistentlyExist PROP, !Sbi PROP, !BiFUpd PROP}.
+  Context `{!SIdx.Finite SI, !BiPersistentlyExist PROP, !Sbi PROP, !BiFUpd PROP}.
 
   (** Assumptions. *)
   (** We have a single later credit and the corresponding soundness and

@@ -336,10 +336,11 @@ Section primitive.
   Lemma later_forall_2 {A} (Φ : A → siProp) : (∀ a, ▷ Φ a) ⊢ ▷ ∀ a, Φ a.
   Proof. unseal; split=> n HΦ n' ? x. by apply HΦ. Qed.
 
-  Lemma later_exist_except_0 `{!SIdxFinite SI} {A} (Φ : A → siProp) :
+  Lemma later_exist_except_0 `{!SIdx.Finite SI} {A} (Φ : A → siProp) :
     (▷ ∃ a, Φ a) ⊢ ◇ (∃ a, ▷ Φ a).
   Proof.
-    unseal; split=> n HΦ; simpl in *. destruct (finite_index n) as [->|[m ->]].
+    unseal; split=> n HΦ; simpl in *.
+    destruct (SIdx.finite_zero_or_succ n) as [->|[m ->]].
     { left. intros n' []%SIdx.nlt_0_r. }
     right. destruct (HΦ m) as [a HΦa]; first by apply SIdx.lt_succ_diag_r.
     exists a. intros n' ?%SIdx.lt_succ_r. by eapply siProp_closed.

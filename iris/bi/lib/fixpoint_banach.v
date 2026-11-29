@@ -6,13 +6,13 @@ From iris.bi Require Export bi.
 From iris.proofmode Require Import proofmode.
 Import bi.
 
-(** [Proof Using] is needed because of the dependency on [SIdxFinite]. *)
+(** [Proof Using] is needed because of the dependency on [SIdx.Finite]. *)
 Set Default Proof Using "Type*".
 
 Section fixpoint_laws.
   (** The lemmas in this file rely on the properties of [LimitPreserving], which
   only hold when using finite step-indexing. *)
-  Context `{!SIdxFinite SI} {PROP : bi}.
+  Context `{!SIdx.Finite SI} {PROP : bi}.
   Implicit Types P Q : PROP.
 
   Lemma fixpoint_plain `{!Sbi PROP} {A}

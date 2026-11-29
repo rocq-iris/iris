@@ -13,7 +13,7 @@ Side-effect: every development importing this file will automatically use finite
 indices due to the declared instances and canonical structures for [sidx]. The
 names of the specialized lemmas shadow the names of the original lemmas. *)
 
-Lemma nat_sidx_mixin : SIdxMixin lt le 0 S.
+Lemma nat_sidx_mixin : SIdx.Mixin lt le 0 S.
 Proof.
   constructor; try lia.
   - apply _.
@@ -27,7 +27,7 @@ lemmas are implicitly specialized to [natSI]! *)
 Canonical Structure natSI : sidx := SIdx nat nat_sidx_mixin.
 Global Existing Instance natSI | 0.
 
-Global Instance nat_sidx_finite : SIdxFinite natSI.
+Global Instance nat_sidx_finite : SIdx.Finite natSI.
 Proof. intros [|n]; eauto. Qed.
 
 Section finite.

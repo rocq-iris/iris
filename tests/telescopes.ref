@@ -84,7 +84,7 @@
 1 goal
   
   SI : sidx
-  SIdxFinite0 : SIdxFinite SI
+  H : SIdx.Finite SI
   PROP : bi
   ============================
   "H" : ∃ x x0 : nat, <affine> ⌜x = x0⌝
@@ -93,7 +93,7 @@
 1 goal
   
   SI : sidx
-  SIdxFinite0 : SIdxFinite SI
+  H : SIdx.Finite SI
   PROP : bi
   x : nat
   ============================
@@ -103,7 +103,7 @@
 1 goal
   
   SI : sidx
-  SIdxFinite0 : SIdxFinite SI
+  H : SIdx.Finite SI
   PROP : bi
   x : nat
   ============================

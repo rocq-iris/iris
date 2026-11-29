@@ -326,7 +326,7 @@ Section ofe.
 End ofe.
 
 (** Shorthands for defining (C)OFEs that only work for finite step-indexing. *)
-Lemma ofe_mixin_finite `{!SIdxFinite SI} A `{!Equiv A, !Dist A} :
+Lemma ofe_mixin_finite `{!SIdx.Finite SI} A `{!Equiv A, !Dist A} :
   (∀ x y : A, x ≡ y ↔ ∀ n, x ≡{n}≡ y) →
   (∀ n, Equivalence (@dist SI A _ n)) →
   (∀ n (x y : A), x ≡{Sᵢ n}≡ y → x ≡{n}≡ y) → (* [S] instead of [<] *)
@@ -335,13 +335,13 @@ Proof.
   intros ?? HdistS; split; [done..|]. intros n m x y Heq Hle.
   induction (SIdx.lt_wf n) as [n _ IH].
   apply SIdx.le_lteq in Hle as [Hlt| ->]; [|done].
-  destruct (finite_index n) as [->|[n' ->]].
+  destruct (SIdx.finite_zero_or_succ n) as [->|[n' ->]].
   - by apply SIdx.nlt_0_r in Hlt.
   - eapply IH;
       [by apply SIdx.lt_succ_diag_r|by apply HdistS|by apply SIdx.lt_succ_r].
 Qed.
 
-Program Definition cofe_finite `{!SIdxFinite SI} {A} (compl : Compl A)
+Program Definition cofe_finite `{!SIdx.Finite SI} {A} (compl : Compl A)
     (conv_compl: ∀ n c, compl c ≡{n}≡ c n) : Cofe A :=
   {| compl := compl; lbcompl n Hn := False_rect _ (SIdx.limit_finite _ Hn) |}.
 Next Obligation. auto. Qed.
@@ -509,7 +509,7 @@ Section limit_preserving.
   (* These lemmas are not instances as they will never fire automatically...
   but they can still be helpful in proving things to be limit preserving. *)
 
-  Lemma limit_preserving_sidx_finite `{!SIdxFinite SI} P :
+  Lemma limit_preserving_sidx_finite `{!SIdx.Finite SI} P :
     LimitPreserving P ↔ ∀ c : chain A, (∀ n, P (c n)) → P (compl c).
   Proof.
     split; [by destruct 1|]. intros Hcompl. split; [done|].
@@ -582,9 +582,9 @@ Section limit_preserving.
     - intros n Hn c Hc y. by apply Hlim.
   Qed.
 
-  (** We need [SIdxFinite] because [compl_bchain_map] does not hold for [≡],
+  (** We need [SIdx.Finite] because [compl_bchain_map] does not hold for [≡],
   only for a bounded [≡{m}≡]. *)
-  Lemma limit_preserving_equiv `{!SIdxFinite SI} `{!Cofe B} (f g : A → B) :
+  Lemma limit_preserving_equiv `{!SIdx.Finite SI} `{!Cofe B} (f g : A → B) :
     NonExpansive f → NonExpansive g → LimitPreserving (λ x, f x ≡ g x).
   Proof.
     intros Hf Hg. apply limit_preserving_sidx_finite=> c Hfg.
@@ -2358,7 +2358,7 @@ Section ofe_iso.
   Proof. by apply (iso_ofe_mixin (λ I, (ofe_iso_1 I, ofe_iso_2 I))). Qed.
   Canonical Structure ofe_isoO : ofe := Ofe (ofe_iso A B) ofe_iso_ofe_mixin.
 
-  Global Instance ofe_iso_cofe `{!SIdxFinite SI}
+  Global Instance ofe_iso_cofe `{!SIdx.Finite SI}
     `{!Cofe A, !Cofe B} : Cofe ofe_isoO.
   Proof.
     apply (iso_cofe_subtype'

@@ -39,7 +39,7 @@ Section ofe.
     by apply (chain_cauchy cc n m).
   Qed.
 
-  Global Program Instance chain_cofe `{!SIdxFinite SI} : Cofe chainO :=
+  Global Program Instance chain_cofe `{!SIdx.Finite SI} : Cofe chainO :=
     cofe_finite chain_compl _.
   Next Obligation.
     intros ? n cc m Hle. simpl.
