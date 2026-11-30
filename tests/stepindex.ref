@@ -1,0 +1,7 @@
+"is_succ_print_test"
+     : string
+1 goal
+  
+  SI : sidx
+  ============================
+  SIdx.is_succ 0ᵢ 0ᵢ
