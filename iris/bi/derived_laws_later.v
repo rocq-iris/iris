@@ -486,9 +486,15 @@ Proof. by rewrite /bi_wand_iff !only_0_and !only_0_wand. Qed.
 Lemma only_0_absorbingly P : <only0> <absorb> P ⊣⊢ <absorb> <only0> P.
 Proof. by rewrite /bi_absorbingly only_0_sep only_0_pure. Qed.
 
+Lemma only_0_affinely_2 P :
+  <affine> <only0> P ⊢ <only0> <affine> P.
+Proof. rewrite /bi_affinely only_0_and. apply and_mono_l, only_0_intro. Qed.
 Lemma only_0_affinely `{!Timeless (PROP:=PROP) emp} P :
   <only0> <affine> P ⊣⊢ <affine> <only0> P.
-Proof. by rewrite /bi_affinely only_0_and only_0_emp. Qed.
+Proof.
+  apply (anti_symm _); [|by apply only_0_affinely_2].
+  by rewrite /bi_affinely only_0_and only_0_emp.
+Qed.
 
 (** See [sbi] for the other direction of the two lemmas below, for which we need
 [persistently_impl_si_pure]. *)
