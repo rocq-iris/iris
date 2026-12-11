@@ -147,7 +147,7 @@ Section fractional.
   Proof. rewrite /FromSep=>-[-> ->] //. Qed.
   Global Instance combine_sep_as_fractional P1 P2 Φ q1 q2 :
     AsFractional P1 Φ q1 → AsFractional P2 Φ q2 →
-    CombineSepAs P1 P2 (Φ (q1 + q2)%Qp) | 50.
+    CombineSepAs P1 P2 (Φ (q1 + q2)%Qp) | 51.
   (* Explicit cost, to make it easier to provide instances with higher or
      lower cost. Higher-cost instances exist to combine (for example)
      [l ↦{q1} v1] with [l ↦{q2} v2] where [v1] and [v2] are not unifiable. *)
@@ -158,9 +158,10 @@ Section fractional.
   Proof. rewrite /FromSep -{1}(Qp.div_2 q). intros [-> <-]. rewrite Qp.div_2 //. Qed.
   Global Instance combine_sep_as_fractional_half P Φ q :
     AsFractional P Φ (q/2) → CombineSepAs P P (Φ q) | 50.
-  (* Explicit cost, to make it easier to provide instances with higher or
-     lower cost. Higher-cost instances exist to combine (for example)
-     [l ↦{q1} v1] with [l ↦{q2} v2] where [v1] and [v2] are not unifiable. *)
+  (* Explicit cost, to make it easier to provide instances with higher or lower
+     cost. Low-cost than [combine_sep_as_fractional] so prefer canceling the
+     "/2". Higher-cost instances exist to combine (for example) [l ↦{q1} v1]
+     with [l ↦{q2} v2] where [v1] and [v2] are not unifiable. *)
   Proof. rewrite /CombineSepAs=>-[-> <-]. by rewrite Qp.div_2. Qed.
 
   Global Instance into_sep_fractional P Φ q1 q2 :
