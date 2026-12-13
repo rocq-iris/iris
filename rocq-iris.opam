@@ -29,7 +29,7 @@ tags: [
 depends: [
   "rocq-core" { (>= "9.2" & < "9.4~") | (= "dev") }
   "rocq-stdlib" { (>= "9.1") | (= "dev") }
-  "rocq-stdpp" { (= "dev.2026-12-11.0.c23edc0a") | (= "dev") }
+  "rocq-stdpp" { (= "dev.2026-12-12.0.eff4b496") | (= "dev") }
   "rocq-elpi" { (>= "3") | (= "dev") }
 ]
 conflicts: [
